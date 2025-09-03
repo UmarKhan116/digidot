@@ -1,0 +1,46 @@
+.frame-screen {
+  background-color: var(--pale-2);
+  height: 1391px;
+  overflow: hidden;
+  position: relative;
+  width: 244px;
+}
+
+.frame-screen .frame-wrapper {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  left: -1px;
+  position: absolute;
+  top: 116px;
+  width: 245.5px;
+}
+
+.frame-screen .frame-117-wrapper {
+  align-items: flex-start;
+  align-self: stretch;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  width: 100%;
+}
+
+.frame-screen .frame-117 {
+  background-color: unset !important;
+  flex: 0 0 auto !important;
+}
+
+.frame-screen .component-5 {
+  height: 24px !important;
+  position: relative !important;
+  width: 24px !important;
+}
+
+.frame-screen .frame-1370 {
+  left: 0 !important;
+  position: absolute !important;
+  top: 0 !important;
+}

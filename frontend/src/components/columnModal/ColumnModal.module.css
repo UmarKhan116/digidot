@@ -1,0 +1,243 @@
+/* Modal Overlay */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+/* Main Modal Container */
+.createNewCampaign {
+  width: 650px;
+  position: relative;
+  border-radius: 16px;
+  background-color: #fff;
+  height: 500px;
+  text-align: left;
+  font-size: 14px;
+  color: #575757;
+  font-family: Poppins;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.createNewCampaignChild {
+  position: absolute;
+  top: 1146px;
+  left: 245px;
+  background-color: #fff;
+  width: 88px;
+  height: 16px;
+}
+
+/* Content Area */
+.createNewCampaignInner {
+  position: absolute;
+  top: 68px;
+  left: 0;
+  right: 0;
+  border-radius: 0;
+  background-color: #f0faff;
+  height: 366px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 24px;
+  box-sizing: border-box;
+  font-family: 'DM Sans';
+  overflow-y: auto;
+}
+
+.instanceParent {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+/* Header Input Style */
+.enterYourCompanyRoleWrapper {
+  align-self: stretch;
+  position: relative;
+  border-radius: 8px;
+  background-color: #fff;
+  border: 1px solid #d9d9d9;
+  box-sizing: border-box;
+  height: 48px;
+  margin-bottom: 16px;
+}
+
+.enterYourCompany {
+  position: absolute;
+  top: calc(50% - 10px);
+  left: 16px;
+  font-size: 14px;
+  color: #575757;
+  font-weight: 500;
+}
+
+/* Modal Header */
+.expandPlanParent {
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  border-radius: 8px 8px 0px 0px;
+  background-color: #fff;
+  border-bottom: 1px solid #818181;
+  box-sizing: border-box;
+  width: 650px;
+  height: 68px;
+  overflow: hidden;
+  font-size: 24px;
+  color: #000;
+}
+
+.expandPlan {
+  position: absolute;
+  top: calc(50% - 18px);
+  left: 24px;
+  font-weight: 500;
+  font-family: 'DM Sans';
+}
+
+.xIcon {
+  position: absolute;
+  top: calc(50% - 12px);
+  right: 24px;
+  width: 24px;
+  height: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xIcon img {
+  width: 16px;
+  height: 16px;
+}
+
+/* Modal Footer */
+.createNewCampaignCreateNewCampaignInner {
+  position: absolute;
+  bottom: 0px;
+  left: 0px;
+  right: 0px;
+  background-color: #fff;
+  border-top: 1px solid #bcbcbc;
+  box-sizing: border-box;
+  height: 66px;
+  overflow: hidden;
+  font-size: 16px;
+  color: #fff;
+  border-radius: 0 0 16px 16px;
+}
+
+.saveChangesWrapper {
+  position: absolute;
+  top: 13px;
+  right: 24px;
+  border-radius: 8px;
+  background-color: #00cc98;
+  width: 175px;
+  height: 40px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 24px;
+  box-sizing: border-box;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.saveChangesWrapper:hover {
+  background-color: #00b388;
+}
+
+.saveChangesWrapper:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.saveChanges {
+  position: relative;
+  font-weight: 500;
+  font-family: 'DM Sans';
+}
+
+/* Column Selection Styles */
+.columnSelectionContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.selectAllContainer {
+  padding: 8px 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.selectAllLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  color: #333;
+}
+
+.columnsList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.columnItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.columnItem:hover {
+  background-color: #f0faff;
+  border-color: #00cc98;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 204, 152, 0.1);
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #00cc98;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.noColumnsMessage {
+  text-align: center;
+  color: #666;
+  font-style: italic;
+  padding: 20px;
+}

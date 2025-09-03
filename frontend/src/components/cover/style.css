@@ -1,0 +1,121 @@
+.cover-frame {
+  background-image: url('/Assets/cover.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 32px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  position: relative;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cover-frame::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  z-index: 1;
+}
+
+.cover-frame > * {
+  position: relative;
+  z-index: 2;
+}
+
+.cover-welcome-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 24px;
+  line-height: 1.4;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+.cover-search-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cover-search-wrapper {
+  position: relative;
+  flex: 1;
+}
+
+.cover-search {
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: border-color 0.2s;
+}
+
+.cover-search:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.cover-search-icon {
+  width: 24px;
+  height: 24px;
+  color: #6b7280;
+}
+
+.cover-search-input {
+  border: none;
+  outline: none;
+  flex: 1;
+  font-size: 16px;
+  color: #374151;
+  background: transparent;
+}
+
+.cover-search-input::placeholder {
+  color: #9ca3af;
+}
+
+.cover-search-button {
+  background-color: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 24px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.cover-search-button:hover {
+  background-color: #2563eb;
+}
+
+.cover-create-button {
+  background-color: #10b981;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  width: fit-content;
+  align-self: center;
+}
+
+.cover-create-button:hover {
+  background-color: #059669;
+} 
