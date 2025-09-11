@@ -39,6 +39,21 @@ export interface CreateTaskDto {
   department_name: string;
 }
 
+export interface ChatValidationDto {
+  question: string;
+  answer: string;
+}
+
+export interface ChatValidationResponse {
+  job_id: string;
+  status: string;
+  result: {
+    idx: number;
+    status: string;
+    result: string;
+  };
+}
+
 @Injectable()
 export class AisfyService {
   constructor(
@@ -138,6 +153,52 @@ export class AisfyService {
         {
           success: false,
           message: 'Failed to connect to AIsfy Task API',
+          error: error.message,
+          details: {
+            url: 'https://ai-agent-sbx.aisfy.io/api/v1/create/task?wait=true',
+            payload: createTaskDto
+          }
+        },
+        HttpStatus.SERVICE_UNAVAILABLE
+      );
+    }
+  }
+
+  async validateChat(chatValidationDto: ChatValidationDto): Promise<ChatValidationResponse> {
+    try {
+      const response = await firstValueFrom(
+        this.httpService.post(
+          'https://ai-agent-sbx.aisfy.io/api/v1/chatvalid',
+          chatValidationDto,
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            timeout: 30000, // 30 seconds timeout
+          }
+        )
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error('AIsfy Chat Validation API Error:', error.response?.data || error.message);
+      
+      if (error.response) {
+        throw new HttpException(
+          {
+            success: false,
+            message: 'Failed to validate chat via AIsfy API',
+            error: error.response.data,
+            status: error.response.status,
+          },
+          error.response.status
+        );
+      }
+      
+      throw new HttpException(
+        {
+          success: false,
+          message: 'Failed to connect to AIsfy Chat Validation API',
           error: error.message,
         },
         HttpStatus.SERVICE_UNAVAILABLE

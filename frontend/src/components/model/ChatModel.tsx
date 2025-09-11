@@ -39,6 +39,8 @@ interface ChatState {
   taskCreationStep: 'ask' | 'selectAgent' | 'collectDetails' | 'complete';
   selectedAgent?: any;
   taskResponses: Record<string, any>;
+  invalidAnswerCount: number;
+  currentQuestion?: string;
 }
 
 // Questions schema
@@ -114,7 +116,9 @@ const ChatModel: FunctionComponent<ChatModelProps> = ({
     isLoading: false,
     mode: mode,
     taskCreationStep: 'ask',
-    taskResponses: selectedAgent ? { agent_name: selectedAgent.agent_name } : {}
+    taskResponses: selectedAgent ? { agent_name: selectedAgent.agent_name } : {},
+    invalidAnswerCount: 0,
+    currentQuestion: undefined
   });
   const [createdDepartmentData, setCreatedDepartmentData] = useState<any>(departmentData || null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -138,7 +142,9 @@ const ChatModel: FunctionComponent<ChatModelProps> = ({
         isLoading: false,
         mode: mode,
         taskCreationStep: 'ask',
-        taskResponses: selectedAgent ? { agent_name: selectedAgent.agent_name } : {}
+        taskResponses: selectedAgent ? { agent_name: selectedAgent.agent_name } : {},
+        invalidAnswerCount: 0,
+        currentQuestion: undefined
       });
     }
   }, [isOpen, mode, selectedAgent]);
@@ -209,6 +215,34 @@ const ChatModel: FunctionComponent<ChatModelProps> = ({
       questionField
     };
     setMessages(prev => [...prev, newMessage]);
+  };
+
+  const validateChatAnswer = async (question: string, answer: string): Promise<boolean> => {
+    try {
+      const response = await fetch('http://localhost:8080/api/aisfy/validate-chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          question: question,
+          answer: answer
+        })
+      });
+
+      if (!response.ok) {
+        console.error('Chat validation API error:', response.status);
+        return true; // Default to valid if API fails
+      }
+
+      const data = await response.json();
+      
+      // Check if the validation result is "valid"
+      return data.data?.result?.result === 'valid';
+    } catch (error) {
+      console.error('Error validating chat answer:', error);
+      return true; // Default to valid if validation fails
+    }
   };
 
   const validateAnswer = (answer: string, question: Question): boolean => {
@@ -433,7 +467,7 @@ const ChatModel: FunctionComponent<ChatModelProps> = ({
     if (chatState.mode === 'department') {
       const currentQuestion = QUESTIONS[chatState.currentQuestionIndex];
       
-      // Validate answer
+      // First check basic validation for select questions
       if (!validateAnswer(answer, currentQuestion)) {
         if (currentQuestion.type === 'select' && currentQuestion.options) {
           addMessage(`That's not a valid option. Please choose from the options below:`, true, currentQuestion.options, currentQuestion.field);
@@ -441,6 +475,50 @@ const ChatModel: FunctionComponent<ChatModelProps> = ({
           addMessage(currentQuestion.errorMessage || 'Please provide a valid answer.', true);
         }
         return;
+      }
+
+      // Set loading state for AI validation
+      setChatState(prev => ({ ...prev, isLoading: true }));
+
+      // Validate with AI for text questions (skip validation for select questions as they're pre-defined)
+      // Skip validation for optional questions (like attached_sops)
+      if (currentQuestion.type === 'text' && currentQuestion.id !== 'attached_sops') {
+        const isValidAnswer = await validateChatAnswer(currentQuestion.question, answer);
+        
+        if (!isValidAnswer) {
+          const newInvalidCount = chatState.invalidAnswerCount + 1;
+          
+          setChatState(prev => ({ 
+            ...prev, 
+            invalidAnswerCount: newInvalidCount,
+            isLoading: false
+          }));
+
+          if (newInvalidCount >= 3) {
+            addMessage('❌ Too many invalid answers. Please try again later.', true);
+            setTimeout(() => {
+              onClose();
+            }, 2000);
+            return;
+          }
+
+          addMessage(`❌ That doesn't seem like a valid answer. Please try again. (${newInvalidCount}/3 attempts)`, true);
+          return;
+        }
+      }
+
+      // Reset invalid count on valid answer (only for non-optional questions)
+      if (currentQuestion.id !== 'attached_sops') {
+        setChatState(prev => ({ 
+          ...prev, 
+          invalidAnswerCount: 0,
+          isLoading: false
+        }));
+      } else {
+        setChatState(prev => ({ 
+          ...prev, 
+          isLoading: false
+        }));
       }
 
       // Store the response
@@ -493,9 +571,37 @@ const ChatModel: FunctionComponent<ChatModelProps> = ({
       }));
       
       if (!chatState.taskResponses.role) {
-        // Collecting role
+        // Collecting role - validate with AI
+        setChatState(prev => ({ ...prev, isLoading: true }));
+        
+        const isValidAnswer = await validateChatAnswer('📝 What role should this agent have in the task?', answer);
+        
+        if (!isValidAnswer) {
+          const newInvalidCount = chatState.invalidAnswerCount + 1;
+          
+          setChatState(prev => ({ 
+            ...prev, 
+            invalidAnswerCount: newInvalidCount,
+            isLoading: false
+          }));
+
+          if (newInvalidCount >= 3) {
+            addMessage('❌ Too many invalid answers. Please try again later.', true);
+            setTimeout(() => {
+              onClose();
+            }, 2000);
+            return;
+          }
+
+          addMessage(`❌ That doesn't seem like a valid role. Please try again. (${newInvalidCount}/3 attempts)`, true);
+          return;
+        }
+
+        // Reset invalid count and continue
         setChatState(prev => ({ 
           ...prev, 
+          invalidAnswerCount: 0,
+          isLoading: false,
           taskResponses: { 
             ...prev.taskResponses, 
             agent_name: selectedAgent.agent_name, // Ensure agent_name is set
@@ -507,7 +613,33 @@ const ChatModel: FunctionComponent<ChatModelProps> = ({
           addMessage('📋 What will be the primary responsibility for this agent in the task?', true);
         }, 1000);
       } else {
-        // Collecting primary responsibility - ready to create task
+        // Collecting primary responsibility - validate with AI
+        setChatState(prev => ({ ...prev, isLoading: true }));
+        
+        const isValidAnswer = await validateChatAnswer('📋 What will be the primary responsibility for this agent in the task?', answer);
+        
+        if (!isValidAnswer) {
+          const newInvalidCount = chatState.invalidAnswerCount + 1;
+          
+          setChatState(prev => ({ 
+            ...prev, 
+            invalidAnswerCount: newInvalidCount,
+            isLoading: false
+          }));
+
+          if (newInvalidCount >= 3) {
+            addMessage('❌ Too many invalid answers. Please try again later.', true);
+            setTimeout(() => {
+              onClose();
+            }, 2000);
+            return;
+          }
+
+          addMessage(`❌ That doesn't seem like a valid responsibility. Please try again. (${newInvalidCount}/3 attempts)`, true);
+          return;
+        }
+
+        // Ready to create task
         const updatedTaskResponses = { 
           ...chatState.taskResponses, 
           agent_name: selectedAgent.agent_name, // Ensure agent_name is set
@@ -516,7 +648,9 @@ const ChatModel: FunctionComponent<ChatModelProps> = ({
         
         setChatState(prev => ({ 
           ...prev, 
-          taskResponses: updatedTaskResponses
+          taskResponses: updatedTaskResponses,
+          invalidAnswerCount: 0,
+          isLoading: false
         }));
         
         addMessage('🔄 Creating task...', true);
@@ -561,17 +695,70 @@ const ChatModel: FunctionComponent<ChatModelProps> = ({
       }
     } else if (chatState.taskCreationStep === 'collectDetails') {
       if (!chatState.taskResponses.role) {
-        // Collecting role
+        // Collecting role - validate with AI
+        setChatState(prev => ({ ...prev, isLoading: true }));
+        
+        const isValidAnswer = await validateChatAnswer('📝 What role should this agent have in the task?', answer);
+        
+        if (!isValidAnswer) {
+          const newInvalidCount = chatState.invalidAnswerCount + 1;
+          
+          setChatState(prev => ({ 
+            ...prev, 
+            invalidAnswerCount: newInvalidCount,
+            isLoading: false
+          }));
+
+          if (newInvalidCount >= 3) {
+            addMessage('❌ Too many invalid answers. Please try again later.', true);
+            setTimeout(() => {
+              onClose();
+            }, 2000);
+            return;
+          }
+
+          addMessage(`❌ That doesn't seem like a valid role. Please try again. (${newInvalidCount}/3 attempts)`, true);
+          return;
+        }
+
         setChatState(prev => ({ 
           ...prev, 
-          taskResponses: { ...prev.taskResponses, role: answer }
+          taskResponses: { ...prev.taskResponses, role: answer },
+          invalidAnswerCount: 0,
+          isLoading: false
         }));
         
         setTimeout(() => {
           addMessage('📋 What will be the primary responsibility for this agent in the task?', true);
         }, 1000);
       } else {
-        // Collecting primary responsibility - ready to create task
+        // Collecting primary responsibility - validate with AI
+        setChatState(prev => ({ ...prev, isLoading: true }));
+        
+        const isValidAnswer = await validateChatAnswer('📋 What will be the primary responsibility for this agent in the task?', answer);
+        
+        if (!isValidAnswer) {
+          const newInvalidCount = chatState.invalidAnswerCount + 1;
+          
+          setChatState(prev => ({ 
+            ...prev, 
+            invalidAnswerCount: newInvalidCount,
+            isLoading: false
+          }));
+
+          if (newInvalidCount >= 3) {
+            addMessage('❌ Too many invalid answers. Please try again later.', true);
+            setTimeout(() => {
+              onClose();
+            }, 2000);
+            return;
+          }
+
+          addMessage(`❌ That doesn't seem like a valid responsibility. Please try again. (${newInvalidCount}/3 attempts)`, true);
+          return;
+        }
+
+        // Ready to create task
         const updatedTaskResponses = { 
           ...chatState.taskResponses, 
           primary_responsibility: answer 
@@ -579,7 +766,9 @@ const ChatModel: FunctionComponent<ChatModelProps> = ({
         
         setChatState(prev => ({ 
           ...prev, 
-          taskResponses: updatedTaskResponses
+          taskResponses: updatedTaskResponses,
+          invalidAnswerCount: 0,
+          isLoading: false
         }));
         
         addMessage('🔄 Creating task...', true);
@@ -608,7 +797,7 @@ const ChatModel: FunctionComponent<ChatModelProps> = ({
     }
   };
 
-  const handleOptionClick = (option: string, questionField: string) => {
+  const handleOptionClick = (option: string) => {
     // Add user message showing the selected option
     addMessage(option, false);
     
@@ -645,7 +834,7 @@ const ChatModel: FunctionComponent<ChatModelProps> = ({
                         <button
                           key={index}
                           className={styles.optionButton}
-                          onClick={() => handleOptionClick(option, message.questionField!)}
+                          onClick={() => handleOptionClick(option)}
                           disabled={chatState.isLoading}
                         >
                           {option}
